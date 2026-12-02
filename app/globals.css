@@ -1,44 +1,41 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-/*
- * Brand colours. Each one becomes a Tailwind class:
- *   --color-brand-600  ->  bg-brand-600, text-brand-600, border-brand-600 ...
- * These are placeholders (teal). Swap in Sensowell's real colours.
- */
+/* Sensowell design tokens (Brand Guide v4, from Figma) */
 @theme {
-  --color-brand-50: oklch(0.98 0.02 180);
-  --color-brand-100: oklch(0.95 0.05 180);
-  --color-brand-200: oklch(0.9 0.08 180);
-  --color-brand-300: oklch(0.83 0.11 180);
-  --color-brand-400: oklch(0.75 0.13 180);
-  --color-brand-500: oklch(0.68 0.13 180);
-  --color-brand-600: oklch(0.58 0.12 180);
-  --color-brand-700: oklch(0.49 0.1 180);
-  --color-brand-800: oklch(0.4 0.08 180);
-  --color-brand-900: oklch(0.33 0.06 180);
+  /* Brand colours */
+  --color-sand: #F5EFE8;
+  --color-white: #FFFFFF;
+  --color-graphite: #1F2937;
+  --color-deep-teal: #0E7C7B;
+  --color-ocean-blue: #3B82F6;
+  --color-soft-mint: #BDF4E3;
+  --color-lavender: #A78BFA;   /* rare accent */
+  --color-coral: #FF8A7A;      /* rare accent */
+
+  /* Helpers (from your Figma design system) */
+  --color-teal-dark: #0B6665;  /* links + button hover */
+  --color-grey: #575F69;       /* secondary text */
+  --color-border: #D7D8DB;     /* lines + card borders */
+
+  /* Fonts (start working after Step 3) */
+  --font-heading: var(--font-manrope), sans-serif;
+  --font-body: var(--font-inter), sans-serif;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
-}
+/* Gradients (all Figma paint styles). Angle 135deg is a guess, so check in Figma */
+@utility bg-signature     { background-image: linear-gradient(135deg, #0E7C7B 0%, #3B82F6 55%, #A78BFA 100%); }
+@utility bg-tbl1          { background-image: linear-gradient(135deg, #0E7C7B 0%, #3B82F6 60%, #A78BFA 100%); }
+@utility bg-day           { background-image: linear-gradient(135deg, #F5EFE8 0%, #D8F3EA 55%, #DCE8FB 100%); }
+@utility bg-night         { background-image: linear-gradient(135deg, #1F2937 0%, #145C61 55%, #2D5FA8 100%); }
+@utility bg-graphite-blue { background-image: linear-gradient(135deg, #1F2937 0%, #2D5FA8 100%); }
+@utility bg-graphite-fade { background-image: linear-gradient(135deg, #1F2937 0%, #58759D 100%); }
+@utility bg-mint-teal     { background-image: linear-gradient(135deg, #BDF4E3 0%, #66B8AF 50%, #0E7C7B 100%); }
+@utility bg-lime-aqua     { background-image: linear-gradient(135deg, #D9F99D 0%, #99F6E4 100%); }
+@utility bg-lime-pink     { background-image: linear-gradient(135deg, #D9F25A 0%, #A78BFA 50%, #F472B6 100%); }
 
+/* Page defaults */
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: var(--font-sans), Arial, Helvetica, sans-serif;
+  background: var(--color-sand);
+  color: var(--color-graphite);
+  font-family: var(--font-body);
 }
