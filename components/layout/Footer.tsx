@@ -1,24 +1,57 @@
 import Link from "next/link";
 import { siteConfig } from "@/lib/site";
+import Image from "next/image";
+import { Stars } from "../ui/Stars";
 
 // Footer shown at the bottom of every page (rendered in app/layout.tsx).
 // Uses the same links as the Navbar, from lib/site.ts.
 export function Footer() {
   return (
-    <footer className="mt-auto border-t border-zinc-200 py-10 text-sm text-zinc-600 dark:border-zinc-800 dark:text-zinc-400">
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-4 sm:flex-row sm:px-6">
-        <p>
-          © {new Date().getFullYear()} {siteConfig.name}
-        </p>
-        <ul className="flex gap-6">
-          {siteConfig.nav.map((link) => (
-            <li key={link.href}>
-              <Link href={link.href} className="hover:text-brand-600">
-                {link.label}
-              </Link>
-            </li>
-          ))}
-        </ul>
+    <footer className="mt-auto relative overflow-hidden    bg-linear-to-b from-night to-night-soft  py-10 text-sm text-sand">
+      <Stars />
+
+      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-15 px-4  relative sm:px-6">
+        {/* columns */}
+        <div className="flex justify-between w-full flex-col gap-10 md:flex-row">
+          <Link href="/">
+            <Image
+              src={siteConfig.logo.white}
+              alt={siteConfig.logo.alt}
+              width={160}
+              height={32}
+            />
+          </Link>
+
+          <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
+            {siteConfig.footer.columns.map((column) => (
+              <div key={column.title}>
+                <h3 className="font-bold mb-3">{column.title}</h3>
+                <ul className="space-y-2">
+                  {column.links.map((link) => (
+                    <li key={link.href}>
+                      <Link className="text-sand/62" href={link.href}>
+                        {link.label}
+                      </Link>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </div>
+        <div className="flex w-full flex-col md:flex-row justify-between">
+          <p>
+            © {new Date().getFullYear()} {siteConfig.name}
+          </p>
+
+          <ul className="flex gap-3 flex-wrap">
+            {siteConfig.footer.payments.map((pay) => (
+              <li key={pay.src}>
+                <Image src={pay.src} alt={pay.alt} width={48} height={32} />
+              </li>
+            ))}
+          </ul>
+        </div>
       </div>
     </footer>
   );

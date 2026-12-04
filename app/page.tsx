@@ -7,7 +7,7 @@ export default async function Home() {
 
   const price = product.priceRange.minVariantPrice;
   return (
-    <main>
+    <main  className="mx-auto max-w-6xl px-4 sm:px-6">
       <h1>{product.title}</h1>
       <p>{price.amount} {price.currencyCode}</p>
       {product.featuredImage && (
