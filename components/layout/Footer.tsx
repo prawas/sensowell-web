@@ -10,7 +10,7 @@ export function Footer() {
     <footer className="mt-auto relative overflow-hidden    bg-linear-to-b from-night to-night-soft  py-10 text-sm text-sand">
       <Stars />
 
-      <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-15 px-4  relative sm:px-6">
+      <div className="mx-auto flex w-full max-w-[1920px] flex-col items-center justify-between gap-15 px-4  relative     sm:px-6 lg:px-20">
         {/* columns */}
         <div className="flex justify-between w-full flex-col gap-10 md:flex-row">
           <Link href="/">
