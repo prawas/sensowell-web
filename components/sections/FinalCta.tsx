@@ -4,7 +4,8 @@ import Link from "next/link";
 
 export function FinalCta() {
     return (
-        <section className="relative overflow-hidden bg-night">
+        // Same inset and round corners as the hero after it shrinks.
+        <section className="relative mx-5 mt-4 overflow-hidden rounded-[32px] bg-night">
             <Stars />
 
              

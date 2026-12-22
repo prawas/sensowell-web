@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Inter } from "next/font/google";
 import "./globals.css";
-import { Footer, Navbar, Promotion } from "@/components/layout";
+import { Footer, Navbar } from "@/components/layout";
 import { siteConfig } from "@/lib/site";
 
 // Headings font
@@ -25,7 +25,6 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
     <html lang="en" className={`${manrope.variable} ${inter.variable}`}>
       <body className="min-h-screen flex flex-col">
-        <Promotion />
         <Navbar />
         <div className="flex flex-1 flex-col">{children}</div>
         <Footer />
