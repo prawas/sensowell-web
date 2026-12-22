@@ -96,7 +96,7 @@
 
 /* Page defaults */
 body {
-  background: var(--color-sand);
+  background: var(--color-white);
   color: var(--color-graphite);
   font-family: var(--font-body);
 }

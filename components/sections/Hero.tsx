@@ -1,29 +1,14 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useLayoutEffect, useState } from "react";
+import { useEffect, useState } from "react";
+import { useLanguage } from "@/lib/language";
 
 // The homepage hero: a looping video, with the headline and buttons on top.
 export function Hero() {
+  const { t } = useLanguage();
   // 0 means the page is at the top. 1 means the hero has finished shrinking.
   const [progress, setProgress] = useState(0);
-
-  // Measure the navbar so the hero fills the rest of the screen.
-  useLayoutEffect(() => {
-    const updateOffset = () => {
-      const header = document.querySelector("header");
-      if (!header) return;
-      const offset = Math.round(header.getBoundingClientRect().bottom);
-      document.documentElement.style.setProperty("--hero-offset", `${offset}px`);
-    };
-
-    updateOffset();
-    window.addEventListener("resize", updateOffset);
-    return () => {
-      window.removeEventListener("resize", updateOffset);
-      document.documentElement.style.removeProperty("--hero-offset");
-    };
-  }, []);
 
   // As the user scrolls, move progress from 0 to 1.
   useEffect(() => {
@@ -39,23 +24,23 @@ export function Hero() {
     return () => window.removeEventListener("scroll", updateProgress);
   }, []);
 
-  const heroHeight = "calc(100svh - var(--hero-offset, 64px))";
-  // These grow with the scroll, so the change follows the user's movement.
-  const inset = progress * 20;
-  const radius = progress * 32;
-  const shrink = progress * 28;
+  // Full screen, because the navbar sits on top of the hero instead of above it.
+  const heroHeight = "100svh";
+  // These grow with the scroll, so the hero pulls in and shrinks noticeably.
+  const inset = progress * 48;
+  const radius = progress * 36;
+  const shrink = progress * 96;
   const panelHeight = `calc(${heroHeight} - ${shrink}px)`;
 
   return (
-    // Dark background shows in the gap once the hero pulls in from the edges.
-    <section className="bg-night">
+    // White background only shows in the gap once the hero pulls in as you scroll.
+    <section className="bg-white">
       <div
         className="relative isolate overflow-hidden text-white"
         style={{
           minHeight: panelHeight,
           marginLeft: inset,
           marginRight: inset,
-          marginTop: inset / 2,
           borderRadius: radius,
         }}
       >
@@ -81,28 +66,27 @@ export function Hero() {
           style={{ minHeight: panelHeight }}
         >
           <h1 className="max-w-3xl font-heading text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
-            Better Sleep,
+            {t.hero.line1}
             <br />
-            Sensed Quietly.
+            {t.hero.line2}
           </h1>
 
           <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
-            A Contactless sensor placed inside the topper tracks your body activity
-            during different sleep stages
+            {t.hero.description}
           </p>
 
           <div className="mt-6 flex items-center gap-5">
             <Link
               href="/forma"
-              className="rounded-full bg-white px-5 py-2.5 text-sm font-medium text-night"
+              className="inline-flex items-center justify-center rounded-[5px] bg-white px-8 py-[14px] font-body text-[15px] font-medium leading-none text-[#1c1c1e]"
             >
-              Shop now
+              {t.hero.shopNow}
             </Link>
             <Link
               href="/how-it-works"
-              className="text-sm text-white underline underline-offset-4"
+              className="text-[13px] font-medium uppercase tracking-wider text-white underline underline-offset-4"
             >
-              How it works
+              {t.hero.howItWorks}
             </Link>
           </div>
         </div>

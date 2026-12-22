@@ -11,12 +11,10 @@ export const siteConfig = {
     alt: "Sensowell"
   },
   nav: [
-
-    { href: "/about", label: "About" },
-    { href: "/services", label: "Services" },
-    { href: "/contact", label: "Contact" },
+    { href: "/how-it-works", label: "How it works" },
+    { href: "/#reviews", label: "Reviews" },
   ] satisfies NavLink[],
-  cta: { href: "/contact", label: "Get started" } satisfies NavLink,
+  cta: { href: "/forma", label: "Shop now" } satisfies NavLink,
 
 
 
