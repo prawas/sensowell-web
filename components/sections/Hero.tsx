@@ -58,11 +58,11 @@ export function Hero() {
         {/* Dark fade at the bottom so the white text stays readable. */}
         <div
           aria-hidden="true"
-          className="absolute inset-0 bg-linear-to-t from-night via-night/35 to-transparent"
+          className="absolute inset-0 bg-linear-to-t from-graphite via-graphite/35 to-transparent"
         />
 
         <div
-          className="relative z-10 flex flex-col justify-end px-6 pb-10 sm:px-10 lg:px-16 lg:pb-14"
+          className="relative z-10 flex flex-col justify-end px-6 pb-10 sm:px-10 lg:px-16 lg:pb-32"
           style={{ minHeight: panelHeight }}
         >
           <h1 className="max-w-3xl font-heading text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
@@ -78,15 +78,15 @@ export function Hero() {
           <div className="mt-6 flex items-center gap-5">
             <Link
               href="/forma"
-              className="inline-flex items-center justify-center rounded-[5px] bg-white px-8 py-[14px] font-body text-[15px] font-medium leading-none text-[#1c1c1e]"
+              className="inline-flex items-center justify-center rounded-[5px] bg-white px-8 py-[14px] font-body text-[15px] font-medium leading-none text-graphite"
             >
-              {t.hero.shopNow}
+              <span className="underline-slide">{t.hero.shopNow}</span>
             </Link>
             <Link
               href="/how-it-works"
-              className="text-[13px] font-medium uppercase tracking-wider text-white underline underline-offset-4"
+              className="text-[13px] font-medium uppercase tracking-wider text-white"
             >
-              {t.hero.howItWorks}
+              <span className="underline-redraw">{t.hero.howItWorks}</span>
             </Link>
           </div>
         </div>

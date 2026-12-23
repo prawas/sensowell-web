@@ -62,13 +62,13 @@ export default function StyleGuide() {
         <h2 className="font-heading mb-4 text-2xl font-light">Buttons</h2>
         <div className="flex flex-wrap gap-4">
           <button className="rounded-full bg-deep-teal px-6 py-3 font-medium text-white hover:bg-teal-dark">
-            Primary
+            <span className="underline-slide">Primary</span>
           </button>
           <button className="rounded-full border border-deep-teal px-6 py-3 font-medium text-deep-teal hover:bg-soft-mint">
-            Secondary
+            <span className="underline-slide">Secondary</span>
           </button>
           <button className="rounded-full bg-graphite px-6 py-3 font-medium text-sand">
-            Dark
+            <span className="underline-slide">Dark</span>
           </button>
         </div>
       </section>

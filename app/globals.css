@@ -12,6 +12,7 @@
   --color-coral: #ff8a7a; /* rare accent */
   --color-night: #04070a;
   --color-night-soft: #0b141b;
+  --color-moss: #52634a; /* the green from the uploaded colour block */
   /* Helpers (from your Figma design system) */
   --color-teal-dark: #0b6665; /* links + button hover */
   --color-grey: #575f69; /* secondary text */
@@ -23,6 +24,12 @@
 
    --animate-twinkle: twinkle 4s ease-in-out infinite;
   --animate-drift: drift 120s linear infinite;
+  --animate-cookie-in: cookie-in 0.4s ease-out;
+
+  @keyframes cookie-in {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
 
   @keyframes twinkle {
     0%, 100% { opacity: 1; }
@@ -94,6 +101,73 @@
   );
 }
 
+/* Button line: put this on the text inside a button or link.
+   The line is a thin background that grows from 0% to 100% wide on hover. */
+@utility underline-slide {
+  padding-bottom: 2px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 0% 1px no-repeat;
+  transition: background-size 0.3s ease;
+
+  :is(a, button):is(:hover, :focus-visible) & {
+    background-size: 100% 1px;
+  }
+}
+/* Same line, but always visible. On hover it draws itself again. */
+@utility underline-redraw {
+  padding-bottom: 4px;
+  background: linear-gradient(currentColor, currentColor) 0 100% / 100% 1px no-repeat;
+
+  :is(a, button):is(:hover, :focus-visible) & {
+    animation: underline-draw 0.3s ease;
+  }
+}
+@keyframes underline-draw {
+  from { background-size: 0% 1px; }
+}
+
+/* The "slide to contact us" slider: the real slider is invisible and lies on top
+   of the one we draw in NavMenu.tsx. Only its handle can be grabbed, so clicking
+   next to it does nothing. Browsers use different names for the handle. */
+@utility contact-slider {
+  appearance: none;
+  margin: 0;
+  opacity: 0;
+  pointer-events: none;
+  touch-action: none;
+
+  &::-webkit-slider-thumb {
+    appearance: none;
+    width: 72px;
+    height: 72px;
+    pointer-events: auto;
+    cursor: grab;
+  }
+  &::-moz-range-thumb {
+    width: 72px;
+    height: 72px;
+    border: 0;
+    pointer-events: auto;
+    cursor: grab;
+  }
+}
+
+/* Grey text with a dark shine that keeps moving from left to right.
+   The text is see-through, and a moving gradient shows through the letters. */
+@utility text-shine {
+  color: transparent;
+  background: linear-gradient(90deg, rgb(31 41 55 / 0.5) 40%, var(--color-graphite) 50%, rgb(31 41 55 / 0.5) 60%);
+  background-size: 250% 100%;
+  background-clip: text;
+  animation: text-shine 3.2s linear infinite;
+
+  @media (prefers-reduced-motion: reduce) {
+    animation: none;
+  }
+}
+@keyframes text-shine {
+  from { background-position: 100% 0; }
+  to   { background-position: 0% 0; }
+}
 /* Page defaults */
 body {
   background: var(--color-white);

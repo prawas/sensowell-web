@@ -2,9 +2,10 @@
 
 import Image from "next/image";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useLanguage, type Language } from "@/lib/language";
 import { siteConfig } from "@/lib/site";
+import { NavMenu } from "./NavMenu";
 
 // Flag icons for the three languages.
 function Flag({ code }: { code: Language }) {
@@ -37,7 +38,7 @@ function Flag({ code }: { code: Language }) {
   );
 }
 
-// Small arrow next to the flag to show it opens a dropdown.
+// Small arrow next to the flag. It points down, because the list opens downward.
 function ChevronDown() {
   return (
     <svg viewBox="0 0 16 16" className="h-3.5 w-3.5" fill="none" stroke="currentColor" strokeWidth="1.8" aria-hidden="true">
@@ -65,103 +66,125 @@ const languageOptions: { code: Language; label: string }[] = [
 
 export function Navbar() {
   const { language, setLanguage, t } = useLanguage();
-  // Phone menu, language dropdown, and scroll state.
   const [menuOpen, setMenuOpen] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
-  const [isScrolled, setIsScrolled] = useState(false);
+  // 0 = top of the page, 1 = bottom. The bar fills up with this value.
+  const [scrollProgress, setScrollProgress] = useState(0);
+  // Closing by dragging: where the drag started (null = not dragging),
+  // and how many pixels the panel has been pulled up.
+  const [dragStart, setDragStart] = useState<number | null>(null);
+  const [pulledUp, setPulledUp] = useState(0);
+  // Points to the language button and its list.
+  const langRef = useRef<HTMLDivElement>(null);
 
-  // Watch page scroll: after 24px, expand the bar to full width and turn it white.
+  // Work out how far down the page the visitor is, as a number from 0 to 1.
   useEffect(() => {
-    const onScroll = () => {
-      setIsScrolled(window.scrollY > 24);
+    const updateProgress = () => {
+      const room = document.documentElement.scrollHeight - window.innerHeight;
+      setScrollProgress(room > 0 ? Math.min(1, Math.max(0, window.scrollY / room)) : 0);
     };
 
-    onScroll();
-    window.addEventListener("scroll", onScroll, { passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    updateProgress();
+    window.addEventListener("scroll", updateProgress, { passive: true });
+    window.addEventListener("resize", updateProgress);
+    return () => {
+      window.removeEventListener("scroll", updateProgress);
+      window.removeEventListener("resize", updateProgress);
+    };
   }, []);
 
-  const links = [
-    { href: "/how-it-works", label: t.nav.howItWorks },
-    { href: "/#reviews", label: t.nav.reviews },
-  ];
+  // While the language list is open, close it when the user clicks anywhere outside it.
+  useEffect(() => {
+    if (!langOpen) return;
+
+    const closeOnOutsideClick = (event: PointerEvent) => {
+      if (!langRef.current?.contains(event.target as Node)) setLangOpen(false);
+    };
+
+    document.addEventListener("pointerdown", closeOnOutsideClick);
+    return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
+  }, [langOpen]);
+
+  // The Escape key closes whatever is open.
+  useEffect(() => {
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key !== "Escape") return;
+      setMenuOpen(false);
+      setLangOpen(false);
+    };
+
+    document.addEventListener("keydown", closeOnEscape);
+    return () => document.removeEventListener("keydown", closeOnEscape);
+  }, []);
+
+  // Let go of the grab bar: pulled up far enough closes the menu, otherwise it drops back.
+  const endDrag = () => {
+    if (dragStart === null) return;
+    setDragStart(null);
+    if (pulledUp > 80) setMenuOpen(false);
+    else setPulledUp(0);
+  };
 
   return (
-    // Fixed at the top so it always floats over the hero with zero white gap above it.
-    <header
-      className={`fixed inset-x-0 top-0 z-50 bg-transparent transition-all duration-300 ease-out ${
-        isScrolled ? "px-0 py-0" : "px-3 py-3 md:px-5"
-      }`}
-    >
-      <nav
-        className={`mx-auto transition-all duration-300 ease-out ${
-          isScrolled
-            ? "max-w-full rounded-none border-b border-zinc-200 bg-white text-[#1c1c1e] shadow-sm"
-            : "max-w-[1440px] rounded-[22px] border border-white/15 bg-[#2c2c2e]/60 text-white backdrop-blur-md"
+    <>
+      {/* Darkens the page behind the open menu. Clicking it closes the menu. */}
+      <div
+        aria-hidden="true"
+        onClick={() => setMenuOpen(false)}
+        className={`fixed inset-0 z-40 bg-graphite/50 transition-opacity duration-500 ${
+          menuOpen ? "opacity-100" : "pointer-events-none opacity-0"
         }`}
-      >
-        {/* Fixed-width inner wrapper so the links, logo, and buttons never shift left/right when the bar expands. */}
-        <div
-          className={`relative mx-auto flex h-[72px] w-full max-w-[1440px] items-center justify-between transition-all duration-300 ease-out ${
-            isScrolled ? "px-8 md:px-12" : "px-5 md:px-7"
+      />
+
+      {/* Fixed to the top center. Glass look: see-through white + blur. */}
+      <header className="fixed left-1/2 top-3 z-50 w-[min(540px,calc(100vw-24px))] -translate-x-1/2 text-graphite md:top-5">
+        <nav
+          className={`relative rounded-[18px] border border-white/50 shadow-[0_12px_40px_rgba(31,41,55,0.18)] backdrop-blur-xl backdrop-saturate-150 transition-colors duration-300 ${
+            menuOpen ? "bg-white/70" : "bg-white/55"
           }`}
         >
-          {/* Left links, hidden on phones. */}
-          <ul className="hidden items-center gap-7 md:flex">
-            {links.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className={`text-[13px] font-medium uppercase tracking-wider transition-colors ${
-                    isScrolled ? "text-[#1c1c1e]/85 hover:text-[#1c1c1e]" : "text-white/90 hover:text-white"
-                  }`}
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {/* Scroll tracker: a soft fill that grows from the left as you scroll down.
+              The outer box has the same shape as the whole bar, so nothing can stick out.
+              (17px = the bar's 18px corners minus its 1px border.)
+              The inner fill is only as tall as the bar row, so it stays off the open menu. */}
+          <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[17px]">
+            <div
+              className="h-[68px] bg-graphite/15 transition-[width] duration-100 ease-linear md:h-[72px]"
+              style={{ width: `${scrollProgress * 100}%` }}
+            />
+          </div>
 
-          {/* On phones the logo sits on the left. On wider screens it stays centered. */}
-          <Link href="/" className="md:absolute md:left-1/2 md:top-1/2 md:-translate-x-1/2 md:-translate-y-1/2" aria-label={siteConfig.logo.alt}>
-            {/* Swap between white and black logo so it stays readable on both backgrounds. */}
-            <span className="relative block h-[24px] w-[142px] overflow-hidden md:h-[28px] md:w-[176px]">
-              <Image
-                src={isScrolled ? siteConfig.logo.black : siteConfig.logo.white}
-                alt=""
-                width={193}
-                height={109}
-                className="absolute left-1/2 top-1/2 h-[87px] w-[153px] max-w-none -translate-x-1/2 -translate-y-1/2 md:h-[109px] md:w-[193px]"
-                priority
-              />
-            </span>
-          </Link>
+          {/* The bar itself, always visible: logo, language, cart, hamburger. */}
+          <div className="relative z-10 flex h-[68px] items-center pl-3 pr-2 sm:gap-2 sm:px-4 md:h-[72px] md:gap-3 md:px-6">
+            <Link href="/" onClick={() => setMenuOpen(false)} className="mr-auto" aria-label={siteConfig.logo.alt}>
+              {/* The logo file has empty space around it, so it sits in a small window. */}
+              <span className="relative block h-[24px] w-[142px] overflow-hidden sm:h-[26px] sm:w-[160px] md:h-[28px] md:w-[176px]">
+                <Image
+                  src={siteConfig.logo.black}
+                  alt=""
+                  width={193}
+                  height={109}
+                  className="absolute left-1/2 top-1/2 h-[87px] w-[153px] max-w-none -translate-x-1/2 -translate-y-1/2 sm:h-[95px] sm:w-[168px] md:h-[109px] md:w-[193px]"
+                  priority
+                />
+              </span>
+            </Link>
 
-          {/* Right side: hidden on phones (moved into the hamburger menu), shown on md+ screens. */}
-          <div className="ml-auto flex items-center gap-5 md:gap-7">
-            <div className="relative hidden md:flex md:items-center">
+            <div ref={langRef} className="relative">
               <button
                 type="button"
                 onClick={() => setLangOpen(!langOpen)}
-                aria-label="Change language"
+                aria-label={t.nav.changeLanguage}
                 aria-expanded={langOpen}
-                className={`inline-flex items-center gap-2 transition-colors ${
-                  isScrolled ? "text-[#1c1c1e]/85 hover:text-[#1c1c1e]" : "text-white/90 hover:text-white"
-                }`}
+                className="flex h-11 cursor-pointer items-center gap-1.5 px-1 sm:gap-2 sm:px-2"
               >
                 <Flag code={language} />
                 <ChevronDown />
               </button>
 
-              {/* Dropdown menu with the language flags. */}
+              {/* The language list. It opens below the bar. */}
               {langOpen && (
-                <ul
-                  className={`absolute right-0 mt-3 w-36 rounded-xl border p-1.5 text-sm shadow-lg backdrop-blur-md ${
-                    isScrolled
-                      ? "border-zinc-200 bg-white text-[#1c1c1e]"
-                      : "border-white/15 bg-[#2c2c2e]/95 text-white"
-                  }`}
-                >
+                <ul className="absolute right-0 top-[calc(100%+12px)] z-20 w-40 rounded-[12px] border border-white/40 bg-white/90 p-1.5 text-sm shadow-xl backdrop-blur-xl">
                   {languageOptions.map((option) => (
                     <li key={option.code}>
                       <button
@@ -170,10 +193,8 @@ export function Navbar() {
                           setLanguage(option.code);
                           setLangOpen(false);
                         }}
-                        className={`flex w-full items-center gap-2.5 rounded-lg px-2.5 py-2 text-left ${
-                          isScrolled
-                            ? `hover:bg-zinc-100 ${language === option.code ? "bg-zinc-100 font-medium" : ""}`
-                            : `hover:bg-white/10 ${language === option.code ? "bg-white/10 font-medium" : ""}`
+                        className={`flex w-full cursor-pointer items-center gap-2.5 rounded-lg px-2.5 py-2 text-left hover:bg-graphite/5 ${
+                          language === option.code ? "bg-graphite/10 font-medium" : ""
                         }`}
                       >
                         <Flag code={option.code} />
@@ -185,95 +206,68 @@ export function Navbar() {
               )}
             </div>
 
-            <button type="button" aria-label="Cart" className="hidden items-center justify-center md:inline-flex">
+            <button type="button" aria-label={t.nav.cart} className="flex h-11 w-9 cursor-pointer items-center justify-center sm:w-11">
               <CartIcon />
             </button>
-            <Link
-              href={siteConfig.cta.href}
-              className={`hidden items-center justify-center rounded-[5px] px-8 py-[14px] font-body text-[15px] font-medium leading-none transition-colors md:inline-flex ${
-                isScrolled ? "bg-[#1c1c1e] text-white" : "bg-white text-[#1c1c1e]"
-              }`}
-            >
-              {t.nav.shopNow}
-            </Link>
+
+            {/* Two lines that turn into an X when the menu is open. */}
             <button
               type="button"
-              className="text-2xl leading-none md:hidden"
-              aria-label="Menu"
+              aria-label={menuOpen ? t.nav.closeMenu : t.nav.menu}
               aria-expanded={menuOpen}
-              onClick={() => setMenuOpen(!menuOpen)}
+              aria-controls="nav-menu"
+              onClick={() => {
+                setPulledUp(0);
+                setMenuOpen(!menuOpen);
+              }}
+              className="relative h-11 w-11 shrink-0 cursor-pointer rounded-[12px] bg-white shadow-sm"
             >
-              {menuOpen ? "✕" : "☰"}
+              <span className={`absolute left-[14px] top-[21px] h-[1.5px] w-4 bg-current transition-transform duration-300 ${menuOpen ? "rotate-45" : "-translate-y-[3px]"}`} />
+              <span className={`absolute left-[14px] top-[21px] h-[1.5px] w-4 bg-current transition-transform duration-300 ${menuOpen ? "-rotate-45" : "translate-y-[3px]"}`} />
             </button>
           </div>
-        </div>
-      </nav>
 
-      {/* Phone menu: holds the links, language picker, cart, and shop button. */}
-      {menuOpen && (
-        <div
-          className={`mx-auto mt-2 max-w-[1440px] space-y-4 rounded-2xl border px-5 py-4 backdrop-blur-md md:hidden ${
-            isScrolled
-              ? "border-zinc-200 bg-white text-[#1c1c1e] shadow-lg"
-              : "border-white/15 bg-[#2c2c2e]/85 text-white"
-          }`}
-        >
-          <ul className="space-y-1">
-            {links.map((link) => (
-              <li key={link.href}>
-                <Link href={link.href} onClick={() => setMenuOpen(false)} className="block py-2 text-[13px] font-medium uppercase tracking-wider">
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
+          {/* The menu opens downward: this grid row goes from 0 to full height.
+              "inert" means the hidden links can't be clicked or reached with Tab. */}
+          <div
+            id="nav-menu"
+            inert={!menuOpen}
+            className={`grid transition-[grid-template-rows] duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] motion-reduce:transition-none ${
+              menuOpen ? "grid-rows-[1fr]" : "grid-rows-[0fr]"
+            }`}
+          >
+            <div className="overflow-hidden">
+              {/* A negative margin pulls the bottom edge up while dragging. */}
+              <div className="overflow-hidden">
+                <div
+                  className={dragStart === null ? "transition-[margin] duration-500 ease-out motion-reduce:transition-none" : ""}
+                  style={{ marginBottom: -pulledUp }}
+                >
+                  <NavMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+                </div>
+              </div>
 
-          {/* Language choices inside the phone menu. */}
-          <div className={`flex items-center gap-2 border-t pt-3 ${isScrolled ? "border-zinc-200" : "border-white/15"}`}>
-            {languageOptions.map((option) => (
-              <button
-                key={option.code}
-                type="button"
-                onClick={() => setLanguage(option.code)}
-                className={`inline-flex items-center gap-1.5 rounded-lg px-2.5 py-1.5 text-sm ${
-                  isScrolled
-                    ? language === option.code
-                      ? "bg-zinc-100 font-medium"
-                      : "text-[#1c1c1e]/80 hover:bg-zinc-100"
-                    : language === option.code
-                      ? "bg-white/15 font-medium"
-                      : "text-white/80 hover:bg-white/10"
-                }`}
+              {/* The grab bar. Drag it up to close the menu. */}
+              <div
+                aria-hidden="true"
+                className="flex h-7 cursor-grab touch-none items-center justify-center active:cursor-grabbing"
+                onPointerDown={(event) => {
+                  // Keep following the finger or mouse, even when it leaves the bar.
+                  event.currentTarget.setPointerCapture(event.pointerId);
+                  setDragStart(event.clientY);
+                }}
+                onPointerMove={(event) => {
+                  if (dragStart !== null) setPulledUp(Math.max(0, dragStart - event.clientY));
+                }}
+                onPointerUp={endDrag}
+                onPointerCancel={endDrag}
               >
-                <Flag code={option.code} />
-                <span>{option.code.toUpperCase()}</span>
-              </button>
-            ))}
+                <span className="h-1 w-16 rounded-full bg-graphite/30" />
+              </div>
+            </div>
           </div>
-
-          {/* Cart and Shop now button inside the phone menu. */}
-          <div className={`flex items-center gap-3 border-t pt-3 ${isScrolled ? "border-zinc-200" : "border-white/15"}`}>
-            <button
-              type="button"
-              aria-label="Cart"
-              className={`inline-flex h-[46px] w-[46px] items-center justify-center rounded-[5px] border ${
-                isScrolled ? "border-zinc-300 text-[#1c1c1e]" : "border-white/20 text-white"
-              }`}
-            >
-              <CartIcon />
-            </button>
-            <Link
-              href={siteConfig.cta.href}
-              onClick={() => setMenuOpen(false)}
-              className={`inline-flex flex-1 items-center justify-center rounded-[5px] py-[14px] pl-6 pr-5 font-body text-[15px] font-medium leading-none ${
-                isScrolled ? "bg-[#1c1c1e] text-white" : "bg-white text-[#1c1c1e]"
-              }`}
-            >
-              {t.nav.shopNow}
-            </Link>
-          </div>
-        </div>
-      )}
-    </header>
+        </nav>
+      </header>
+    </>
   );
 }

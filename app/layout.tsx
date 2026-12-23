@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import { Manrope, Inter } from "next/font/google";
 import "./globals.css";
-import { Footer, Navbar } from "@/components/layout";
+import { CookieBanner, Footer, Navbar } from "@/components/layout";
 import { LanguageProvider } from "@/lib/language";
 import { siteConfig } from "@/lib/site";
 
@@ -30,6 +30,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           <Navbar />
           <div className="flex flex-1 flex-col">{children}</div>
           <Footer />
+          <CookieBanner />
         </LanguageProvider>
       </body>
     </html>

@@ -1,11 +1,17 @@
+"use client";
+
 import Link from "next/link";
+import { openCookieSettings } from "@/lib/cookies";
+import { useLanguage } from "@/lib/language";
 import { siteConfig } from "@/lib/site";
 import Image from "next/image";
 import { Stars } from "../ui/Stars";
 
 // Footer shown at the bottom of every page (rendered in app/layout.tsx).
-// Uses the same links as the Navbar, from lib/site.ts.
+// The links come from lib/site.ts, and their text from lib/language.tsx.
 export function Footer() {
+  const { t } = useLanguage();
+
   return (
     <footer className="mt-auto relative overflow-hidden    bg-linear-to-b from-night to-night-soft  py-10 text-sm text-sand">
       <Stars />
@@ -25,13 +31,20 @@ export function Footer() {
           <div className="grid grid-cols-2 gap-8 sm:grid-cols-4">
             {siteConfig.footer.columns.map((column) => (
               <div key={column.title}>
-                <h3 className="font-bold mb-3">{column.title}</h3>
+                <h3 className="font-bold mb-3">{t.footer.titles[column.title]}</h3>
                 <ul className="space-y-2">
-                  {column.links.map((link) => (
-                    <li key={link.href}>
-                      <Link className="text-sand/62" href={link.href}>
-                        {link.label}
-                      </Link>
+                  {column.links.map((href) => (
+                    <li key={href}>
+                      {/* "Cookie settings" opens the cookie box instead of a page. */}
+                      {href === "/cookies" ? (
+                        <button type="button" className="cursor-pointer text-left text-sand/62" onClick={openCookieSettings}>
+                          {t.footer.links[href]}
+                        </button>
+                      ) : (
+                        <Link className="text-sand/62" href={href}>
+                          {t.footer.links[href]}
+                        </Link>
+                      )}
                     </li>
                   ))}
                 </ul>

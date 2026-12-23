@@ -29,7 +29,7 @@ export function FinalCta() {
                         className="mt-10 inline-flex items-center gap-3 rounded-[15px] bg-white py-[18px] pl-7 pr-6
                font-medium text-graphite"
                     >
-                        {t.finalCta.button} <span aria-hidden="true">›</span>
+                        <span className="underline-slide">{t.finalCta.button}</span> <span aria-hidden="true">›</span>
                     </Link>
                 </div>
           
