@@ -1,6 +1,6 @@
 "use client";
 
-import { createContext, useContext, useState } from "react";
+import { createContext, useContext, useEffect, useSyncExternalStore } from "react";
 
 // The three languages the site supports.
 export type Language = "en" | "nl" | "de";
@@ -13,7 +13,7 @@ const en = {
     shopNow: "Shop now",
     closeMenu: "Close menu",
     panel: {
-      shopText: "Meet the Forma",
+      shopText: "Check our toppers",
       howText: "The technology",
       film: "See it in action",
       filmTitle: "Our new reel is live.",
@@ -21,8 +21,7 @@ const en = {
       contactTitle: "Get in touch",
       fullName: "Your name",
       email: "Email",
-      company: "Company",
-      message: "Tell us about your project",
+      message: "Tell us about your issue",
       send: "Send",
       sending: "Sending...",
       sendFailed: "Sorry, your message wasn't sent. Please email us at",
@@ -31,7 +30,9 @@ const en = {
       back: "Back",
     },
     changeLanguage: "Change language",
-    cart: "Cart",
+    cart: "Your cart",
+    cartEmpty: "Your cart is empty.",
+    closeCart: "Close cart",
     menu: "Menu",
   },
   hero: {
@@ -63,6 +64,86 @@ const en = {
         title: "Sleep Stages",
         text: "Maps light, deep, and REM cycles automatically every night",
       },
+    },
+  },
+  how: {
+    title: "How It Works",
+    cards: {
+      place: {
+        label: "Setup",
+        title: "Place it on your mattress",
+        text: "Sensowell sits on top of an existing mattress or boxspring and starts measuring as soon as you settle into bed.",
+      },
+      sleep: {
+        label: "Night",
+        title: "Sleep normally",
+        text: "The system quietly tracks heart rhythm, breathing, body activity and sleep cycle signals without attaching anything to your body.",
+      },
+      insights: {
+        label: "Morning",
+        title: "Wake up to insights",
+        text: "Review sleep quality, long-term statistics and useful nightly patterns in the app, all presented in a calm and simple way.",
+      },
+    },
+  },
+  // The 3D topper. Only describe materials here, no health claims.
+  inside: {
+    title: "What's Inside Forma",
+    text: "Take a look inside what makes the Forma topper our bestseller.",
+    hint: "Scroll to open · drag to turn",
+    canvas: "3D model of the Forma topper. Scroll to open it, drag to turn it.",
+    failed: "Your browser can't show the 3D topper, but these are its layers.",
+    layers: {
+      cover: { title: "Knitted cover", text: "Soft, quilted fabric with neat white piping." },
+      wool: { title: "Fluffy wool", text: "A thick, soft layer right under the cover." },
+      sensor: { title: "The sensor", text: "Hidden inside, at chest height. Nothing to wear." },
+      core: { title: "Talalay latex core", text: "7 cm of springy latex, with air holes and grooves." },
+    },
+  },
+  reviews: {
+    // The headline. The big word stays when the rest fades away. The reviews are in lib/reviews.ts.
+    line1: "People Who",
+    big: "Trust",
+    line3: "Sensowell.",
+  },
+  users: {
+    // The headline and text for each group of cards.
+    groups: {
+      athletes: {
+        line1: "Built for",
+        line2: "Athletes",
+        text: "After hard training days, the topper follows your sleep, so you can see how well you rest.",
+      },
+      women: {
+        line1: "Built for",
+        line2: "Women",
+        text: "From gradual shifts through pregnancy, the topper notices your body and health every step of the way.",
+      },
+      couples: {
+        line1: "Built for",
+        line2: "Couples",
+        text: "Nothing to wear and nothing in the way, so you can both simply fall asleep.",
+      },
+      families: {
+        line1: "Built for",
+        line2: "Families",
+        text: "Full days and early mornings. See how well you rest in between.",
+      },
+      seniors: {
+        line1: "Built for",
+        line2: "Seniors",
+        text: "Nothing to put on at bedtime. The topper quietly follows breathing, heart rate and movement all night.",
+      },
+    },
+    // Describes each picture for people who can't see it.
+    alts: {
+      gym: "Man flexing his muscles in a gym",
+      racer: "Speed skater in a blue helmet and racing suit",
+      couple: "Man and woman asleep in white bedding",
+      place: "Woman in a white robe shaking out a sheet on a bright bed",
+      coach: "Skating coach helping a child on the ice",
+      grandmother: "Smiling older woman in a floral blouse",
+      runner: "Sprinter starting on a red running track",
     },
   },
   finalCta: {
@@ -106,26 +187,29 @@ const en = {
       },
     },
   },
+  // Shown on pages that aren't ready yet.
+  comingSoon: {
+    text: "We're still working on this page. Any questions? Send us a message.",
+  },
   footer: {
     titles: {
       shop: "Shop",
-      learn: "Learn",
-      company: "Company",
+      explore: "Explore",
+      support: "Support",
       legal: "Legal",
     },
     // Each link in lib/site.ts finds its text here by its address.
     links: {
-      "/forma": "Forma",
-      "/veloria": "Veloria",
-      "/models": "Compare models",
-      "/how-it-works": "How it works",
-      "/membership": "Membership",
-      "/faq": "FAQ",
-      "/about": "About",
-      "/contact": "Contact",
-      "/impressum": "Impressum",
+      "/toppers": "Smart toppers",
+      "/forma-natural-4": "Forma Natural 4",
+      "/forma-natural-7": "Forma Natural 7",
+      "/veloria-comfort": "Veloria Comfort",
+      "/sleep-app": "Sleep app",
+      "/#film": "Watch the demo",
+      "/#how-it-works": "How it works",
+      "/#reviews": "Reviews",
       "/privacy": "Privacy",
-      "/terms": "Terms",
+      "/contact": "Contact us",
       "/cookies": "Cookie settings",
     },
   },
@@ -141,7 +225,7 @@ const nl: Translation = {
     shopNow: "Koop nu",
     closeMenu: "Menu sluiten",
     panel: {
-      shopText: "Ontdek de Forma",
+      shopText: "Bekijk onze toppers",
       howText: "De technologie",
       film: "Bekijk het in actie",
       filmTitle: "Onze nieuwe film is live.",
@@ -149,8 +233,7 @@ const nl: Translation = {
       contactTitle: "Neem contact op",
       fullName: "Je naam",
       email: "E-mail",
-      company: "Bedrijf",
-      message: "Vertel over je project",
+      message: "Vertel ons over je probleem",
       send: "Versturen",
       sending: "Bezig met versturen...",
       sendFailed: "Sorry, je bericht is niet verstuurd. Mail ons via",
@@ -159,20 +242,22 @@ const nl: Translation = {
       back: "Terug",
     },
     changeLanguage: "Taal wijzigen",
-    cart: "Winkelwagen",
+    cart: "Je winkelwagen",
+    cartEmpty: "Je winkelwagen is leeg.",
+    closeCart: "Winkelwagen sluiten",
     menu: "Menu",
   },
   hero: {
-    line1: "Beter Slapen,",
-    line2: "Stil Gemeten.",
+    line1: "Beter slapen,",
+    line2: "stil gemeten.",
     description:
       "Een contactloze sensor in de topper volgt je lichaamsactiviteit tijdens verschillende slaapfasen",
     shopNow: "Koop nu",
     howItWorks: "Hoe het werkt",
   },
   bodySensing: {
-    line1: "Contactloos Meten,",
-    line2: "Over Je Hele Lichaam.",
+    line1: "Contactloos meten,",
+    line2: "over je hele lichaam.",
     imageAlt: "Mannequin die laat zien waar de topper je lichaam meet",
     stats: {
       breathing: {
@@ -193,6 +278,85 @@ const nl: Translation = {
       },
     },
   },
+  how: {
+    title: "Hoe het werkt",
+    cards: {
+      place: {
+        label: "Installatie",
+        title: "Leg hem op je matras",
+        text: "Sensowell ligt boven op je bestaande matras of boxspring en begint te meten zodra je in bed ligt.",
+      },
+      sleep: {
+        label: "Nacht",
+        title: "Slaap gewoon",
+        text: "Het systeem volgt stil je hartritme, ademhaling, lichaamsbeweging en slaapcycli, zonder iets aan je lichaam te bevestigen.",
+      },
+      insights: {
+        label: "Ochtend",
+        title: "Word wakker met inzichten",
+        text: "Bekijk je slaapkwaliteit, statistieken over langere tijd en nuttige nachtpatronen in de app, rustig en eenvoudig weergegeven.",
+      },
+    },
+  },
+  // The 3D topper. Only describe materials here, no health claims.
+  inside: {
+    title: "Dit zit er in Forma",
+    text: "Ontdek vanbinnen wat de Forma-topper onze bestseller maakt.",
+    hint: "Scroll om te openen · sleep om te draaien",
+    canvas: "3D-model van de Forma-topper. Scroll om hem te openen, sleep om hem te draaien.",
+    failed: "Je browser kan de 3D-topper niet tonen, maar dit zijn de lagen.",
+    layers: {
+      cover: { title: "Gebreide hoes", text: "Zachte, doorgestikte stof met een nette witte bies." },
+      wool: { title: "Pluizige wol", text: "Een dikke, zachte laag direct onder de hoes." },
+      sensor: { title: "De sensor", text: "Verborgen binnenin, op borsthoogte. Niets om te dragen." },
+      core: { title: "Talalay-latex", text: "7 cm veerkrachtig latex, met luchtgaatjes en groeven." },
+    },
+  },
+  reviews: {
+    line1: "Mensen die",
+    big: "vertrouwen",
+    line3: "op Sensowell.",
+  },
+  users: {
+    // The headline and text for each group of cards.
+    groups: {
+      athletes: {
+        line1: "Gemaakt voor",
+        line2: "Sporters",
+        text: "Na zware trainingsdagen volgt de topper je slaap, zodat je ziet hoe goed je uitrust.",
+      },
+      women: {
+        line1: "Gemaakt voor",
+        line2: "Vrouwen",
+        text: "Van geleidelijke veranderingen tot zwangerschap: de topper merkt je lichaam en gezondheid op, bij elke stap.",
+      },
+      couples: {
+        line1: "Gemaakt voor",
+        line2: "Stellen",
+        text: "Niets om te dragen en niets in de weg, zodat jullie allebei gewoon in slaap vallen.",
+      },
+      families: {
+        line1: "Gemaakt voor",
+        line2: "Gezinnen",
+        text: "Volle dagen en vroege ochtenden. Zie hoe goed je tussendoor uitrust.",
+      },
+      seniors: {
+        line1: "Gemaakt voor",
+        line2: "Senioren",
+        text: "Niets om aan te doen voor het slapen. De topper volgt stil je ademhaling, hartslag en beweging, de hele nacht.",
+      },
+    },
+    // Describes each picture for people who can't see it.
+    alts: {
+      gym: "Man die zijn spieren aanspant in een sportschool",
+      racer: "Schaatser met een blauwe helm en wedstrijdpak",
+      couple: "Man en vrouw slapen in wit beddengoed",
+      place: "Vrouw in een witte badjas die een laken uitslaat op een licht bed",
+      coach: "Schaatscoach helpt een kind op het ijs",
+      grandmother: "Glimlachende oudere vrouw in een bloemenblouse",
+      runner: "Sprinter die start op een rode atletiekbaan",
+    },
+  },
   finalCta: {
     eyebrow: "VANAVOND",
     heading: "Slaap Beter.",
@@ -200,8 +364,8 @@ const nl: Translation = {
   },
   demo: {
     line1: "Bewaak",
-    line2: "Je",
-    line3: "Slaap.",
+    line2: "je",
+    line3: "slaap.",
     lead: "We volgen slaap die ertoe doet en meten die met precisie, rust en zorg.",
     body: "Van avond tot ochtend geloven we: slaap meten is meer dan data – het helpt je nachten begrijpen, patronen zien en elke dag bewuster opstaan. Stil meten verandert alles, en goede slaap bereikt iedereen.",
     button: "Koop een topper",
@@ -234,25 +398,28 @@ const nl: Translation = {
       },
     },
   },
+  // Shown on pages that aren't ready yet.
+  comingSoon: {
+    text: "We werken nog aan deze pagina. Heb je een vraag? Stuur ons een bericht.",
+  },
   footer: {
     titles: {
       shop: "Shop",
-      learn: "Ontdek",
-      company: "Bedrijf",
+      explore: "Ontdek",
+      support: "Hulp",
       legal: "Juridisch",
     },
     links: {
-      "/forma": "Forma",
-      "/veloria": "Veloria",
-      "/models": "Modellen vergelijken",
-      "/how-it-works": "Hoe het werkt",
-      "/membership": "Lidmaatschap",
-      "/faq": "Veelgestelde vragen",
-      "/about": "Over ons",
-      "/contact": "Contact",
-      "/impressum": "Impressum",
+      "/toppers": "Slimme toppers",
+      "/forma-natural-4": "Forma Natural 4",
+      "/forma-natural-7": "Forma Natural 7",
+      "/veloria-comfort": "Veloria Comfort",
+      "/sleep-app": "Slaapapp",
+      "/#film": "Bekijk de demo",
+      "/#how-it-works": "Hoe het werkt",
+      "/#reviews": "Beoordelingen",
       "/privacy": "Privacy",
-      "/terms": "Voorwaarden",
+      "/contact": "Contact",
       "/cookies": "Cookie-instellingen",
     },
   },
@@ -265,7 +432,7 @@ const de: Translation = {
     shopNow: "Jetzt kaufen",
     closeMenu: "Menü schließen",
     panel: {
-      shopText: "Forma entdecken",
+      shopText: "Unsere Topper ansehen",
       howText: "Die Technologie",
       film: "In Aktion sehen",
       filmTitle: "Unser neuer Film ist live.",
@@ -273,8 +440,7 @@ const de: Translation = {
       contactTitle: "Kontakt aufnehmen",
       fullName: "Dein Name",
       email: "E-Mail",
-      company: "Firma",
-      message: "Erzähl uns von deinem Projekt",
+      message: "Erzähl uns von deinem Anliegen",
       send: "Senden",
       sending: "Wird gesendet...",
       sendFailed: "Deine Nachricht wurde leider nicht gesendet. Schreib uns an",
@@ -283,12 +449,14 @@ const de: Translation = {
       back: "Zurück",
     },
     changeLanguage: "Sprache ändern",
-    cart: "Warenkorb",
+    cart: "Dein Warenkorb",
+    cartEmpty: "Dein Warenkorb ist leer.",
+    closeCart: "Warenkorb schließen",
     menu: "Menü",
   },
   hero: {
-    line1: "Besser Schlafen,",
-    line2: "Leise Erfasst.",
+    line1: "Besser schlafen,",
+    line2: "leise erfasst.",
     description:
       "Ein kontaktloser Sensor im Topper erfasst deine Körperaktivität in verschiedenen Schlafphasen",
     shopNow: "Jetzt kaufen",
@@ -296,7 +464,7 @@ const de: Translation = {
   },
   bodySensing: {
     line1: "Kontaktlose Messung,",
-    line2: "Am Ganzen Körper.",
+    line2: "am ganzen Körper.",
     imageAlt: "Mannequin, das zeigt, wo der Topper deinen Körper erfasst",
     stats: {
       breathing: {
@@ -317,6 +485,85 @@ const de: Translation = {
       },
     },
   },
+  how: {
+    title: "So funktioniert's",
+    cards: {
+      place: {
+        label: "Aufbau",
+        title: "Leg ihn auf deine Matratze",
+        text: "Sensowell liegt auf deiner Matratze oder deinem Boxspringbett und misst, sobald du im Bett liegst.",
+      },
+      sleep: {
+        label: "Nacht",
+        title: "Schlaf ganz normal",
+        text: "Das System erfasst leise Herzrhythmus, Atmung, Bewegung und Schlafzyklen, ohne etwas an deinem Körper zu befestigen.",
+      },
+      insights: {
+        label: "Morgen",
+        title: "Wach mit Einblicken auf",
+        text: "Sieh dir Schlafqualität, Langzeitwerte und hilfreiche Nachtmuster in der App an, ruhig und einfach dargestellt.",
+      },
+    },
+  },
+  // The 3D topper. Only describe materials here, no health claims.
+  inside: {
+    title: "Das steckt in Forma",
+    text: "Entdecke, was den Forma-Topper von innen zu unserem Bestseller macht.",
+    hint: "Scrollen zum Öffnen · ziehen zum Drehen",
+    canvas: "3D-Modell des Forma-Toppers. Scrollen zum Öffnen, ziehen zum Drehen.",
+    failed: "Dein Browser kann den 3D-Topper nicht zeigen, aber das sind seine Schichten.",
+    layers: {
+      cover: { title: "Strickbezug", text: "Weicher, gesteppter Stoff mit feiner weißer Paspel." },
+      wool: { title: "Flauschige Wolle", text: "Dicke, weiche Schicht unter dem Bezug." },
+      sensor: { title: "Der Sensor", text: "Versteckt auf Brusthöhe. Nichts zum Tragen." },
+      core: { title: "Talalay-Latex", text: "7 cm federndes Latex, mit Luftlöchern und Rillen." },
+    },
+  },
+  reviews: {
+    line1: "Menschen",
+    big: "vertrauen",
+    line3: "auf Sensowell.",
+  },
+  users: {
+    // The headline and text for each group of cards.
+    groups: {
+      athletes: {
+        line1: "Gemacht für",
+        line2: "Sportler",
+        text: "Nach harten Trainingstagen begleitet der Topper deinen Schlaf, damit du siehst, wie gut du dich erholst.",
+      },
+      women: {
+        line1: "Gemacht für",
+        line2: "Frauen",
+        text: "Von kleinen Veränderungen bis zur Schwangerschaft: Der Topper achtet auf Körper und Gesundheit, bei jedem Schritt.",
+      },
+      couples: {
+        line1: "Gemacht für",
+        line2: "Paare",
+        text: "Nichts zu tragen und nichts im Weg, damit ihr beide einfach einschlafen könnt.",
+      },
+      families: {
+        line1: "Gemacht für",
+        line2: "Familien",
+        text: "Volle Tage und frühe Morgen. Sieh, wie gut du dich dazwischen erholst.",
+      },
+      seniors: {
+        line1: "Gemacht für",
+        line2: "Senioren",
+        text: "Nichts, was man abends anlegen muss. Der Topper erfasst leise Atmung, Herzfrequenz und Bewegung, die ganze Nacht.",
+      },
+    },
+    // Describes each picture for people who can't see it.
+    alts: {
+      gym: "Mann, der im Fitnessstudio seine Muskeln anspannt",
+      racer: "Eisschnellläuferin mit blauem Helm und Rennanzug",
+      couple: "Mann und Frau schlafen in weißer Bettwäsche",
+      place: "Frau im weißen Bademantel schüttelt ein Laken über einem hellen Bett aus",
+      coach: "Eislauftrainerin hilft einem Kind auf dem Eis",
+      grandmother: "Lächelnde ältere Frau in einer Blumenbluse",
+      runner: "Sprinter beim Start auf einer roten Laufbahn",
+    },
+  },
   finalCta: {
     eyebrow: "HEUTE NACHT",
     heading: "Schlaf Besser.",
@@ -324,7 +571,7 @@ const de: Translation = {
   },
   demo: {
     line1: "Überwache",
-    line2: "Deinen",
+    line2: "deinen",
     line3: "Schlaf.",
     lead: "Wir folgen dem Schlaf, der zählt, und erfassen ihn mit Präzision, Ruhe und Sorgfalt.",
     body: "Von abends bis morgens glauben wir: Schlaf messen ist mehr als Daten – es hilft, deine Nächte zu verstehen, Muster zu erkennen und bewusster aufzustehen. Leises Messen verändert alles, und guter Schlaf erreicht jeden.",
@@ -358,25 +605,28 @@ const de: Translation = {
       },
     },
   },
+  // Shown on pages that aren't ready yet.
+  comingSoon: {
+    text: "Wir arbeiten noch an dieser Seite. Hast du Fragen? Schreib uns eine Nachricht.",
+  },
   footer: {
     titles: {
       shop: "Shop",
-      learn: "Entdecken",
-      company: "Unternehmen",
+      explore: "Entdecken",
+      support: "Hilfe",
       legal: "Rechtliches",
     },
     links: {
-      "/forma": "Forma",
-      "/veloria": "Veloria",
-      "/models": "Modelle vergleichen",
-      "/how-it-works": "So funktioniert's",
-      "/membership": "Mitgliedschaft",
-      "/faq": "Häufige Fragen",
-      "/about": "Über uns",
-      "/contact": "Kontakt",
-      "/impressum": "Impressum",
+      "/toppers": "Smarte Topper",
+      "/forma-natural-4": "Forma Natural 4",
+      "/forma-natural-7": "Forma Natural 7",
+      "/veloria-comfort": "Veloria Comfort",
+      "/sleep-app": "Schlaf-App",
+      "/#film": "Demo ansehen",
+      "/#how-it-works": "So funktioniert's",
+      "/#reviews": "Bewertungen",
       "/privacy": "Datenschutz",
-      "/terms": "AGB",
+      "/contact": "Kontakt",
       "/cookies": "Cookie-Einstellungen",
     },
   },
@@ -393,8 +643,47 @@ type LanguageContextValue = {
 // Context lets any component read or change the language without passing props everywhere.
 const LanguageContext = createContext<LanguageContextValue | null>(null);
 
+// Reads the language saved in the browser. "sw-lang" is set by proxy.ts from the country.
+function savedLanguage(): Language | null {
+  const match = document.cookie.match(/(?:^|; )sw-lang=(en|nl|de)(?:;|$)/);
+  return (match?.[1] as Language) ?? null;
+}
+
+function saveLanguage(language: Language) {
+  // One year, so the choice is remembered on the next visit.
+  document.cookie = `sw-lang=${language}; path=/; max-age=31536000; samesite=lax`;
+}
+
+// Components that show the language need to hear when it changes.
+const listeners = new Set<() => void>();
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => listeners.delete(listener);
+}
+
+// On the server there is no cookie yet, so the page is built in English.
+// In the browser we read the language that proxy.ts saved.
+function browserLanguage(): Language {
+  return savedLanguage() ?? "en";
+}
+function serverLanguage(): Language {
+  return "en";
+}
+
 export function LanguageProvider({ children }: { children: React.ReactNode }) {
-  const [language, setLanguage] = useState<Language>("en");
+  // useSyncExternalStore reads a value that lives outside React (here: the cookie)
+  // without a flash of the wrong language and without a hydration error.
+  const language = useSyncExternalStore(subscribe, browserLanguage, serverLanguage);
+
+  useEffect(() => {
+    document.documentElement.lang = language;
+  }, [language]);
+
+  const setLanguage = (next: Language) => {
+    saveLanguage(next);
+    listeners.forEach((listener) => listener());
+  };
 
   return (
     <LanguageContext.Provider

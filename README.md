@@ -1,36 +1,75 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Sensowell
 
-## Getting Started
+The Sensowell website. It presents the Forma sleep topper and lets visitors send a message.
 
-First, run the development server:
+Live site: [sensowell-web.vercel.app](https://sensowell-web.vercel.app)
+
+## What a README is for
+
+Yes. A README should say what the project is, which tools it uses, how to run it, and how the main parts work. It is the first page someone reads. It does not need every line of code.
+
+## Tools
+
+- [Next.js](https://nextjs.org) 16, with the App Router (`app/`)
+- React 19 and TypeScript
+- Tailwind CSS 4, for colours, spacing and layout
+- [Three.js](https://threejs.org), for the 3D topper
+- Nodemailer, to send the contact form
+
+## Run it on your computer
 
 ```bash
+npm install
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Open [http://localhost:3000](http://localhost:3000).
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+Other commands:
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+npm run build
+npm start
+npm run lint
+```
 
-## Learn More
+## Contact form
 
-To learn more about Next.js, take a look at the following resources:
+The form sends mail through the `info@sensowell.com` mailbox. The password must stay secret, so it lives in `.env.local`, which is not committed:
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+```bash
+CONTACT_EMAIL_PASSWORD=your-mailbox-password
+```
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+On Vercel, add the same name under Environment Variables. Without it, the form cannot send.
 
-## Deploy on Vercel
+## How the site works
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
+- `app/` holds the pages. The homepage is `app/page.tsx`.
+- Shared pieces, such as the navbar and footer, live in `components/`.
+- Words for English, Dutch and German live in `lib/language.tsx`.
+- Site settings, such as the footer links and the company address, live in `lib/site.ts`.
 
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+The homepage, from top to bottom:
+
+1. Hero video
+2. Mannequin, with labels for breathing, heart rate, sleep stages and movement
+3. How it works
+4. 3D topper, which opens and closes as you scroll
+5. Reviews, only on your own computer while the reviews are still examples
+6. Built for… photos
+7. Last panel, which slides over the photos
+
+A first visit starts in Dutch from the Netherlands, in German from Germany, Austria, Switzerland or Liechtenstein, and in English everywhere else. The flag in the navbar can change the language, and that choice is remembered.
+
+The cart opens as a panel on the right. The shop is not connected yet, so the cart is empty.
+
+## Pages that are not ready
+
+`/toppers`, `/forma-natural-4`, `/forma-natural-7`, `/veloria-comfort` and `/sleep-app` show a short “coming soon” page.
+
+## Before launch
+
+- Real customer reviews, with photos those people agreed to. The example photos are not in this repository.
+- An Impressum and terms page.
+- Shop pages, once the products can be bought.

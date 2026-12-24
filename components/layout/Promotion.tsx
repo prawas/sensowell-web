@@ -7,7 +7,7 @@ export function Promotion() {
   return (
     <div className="bg-brand-600 px-4 py-2 text-center text-sm text-white">
       Black Friday Sale : 30% off supreme wash topper {" "}
-      <Link href="/contact" className="font-semibold underline">
+      <Link href="mailto:info@sensowell.com" className="font-semibold underline">
         Get yours 
       </Link>
     </div>

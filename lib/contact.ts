@@ -15,7 +15,6 @@ export async function sendContactEmail(form: FormData): Promise<boolean> {
 
   const name = read("name", 100);
   const email = read("email", 200);
-  const company = read("company", 100);
   const message = read("message", 5000);
 
   // Check again on the server, because the checks in the browser can be skipped.
@@ -44,7 +43,7 @@ export async function sendContactEmail(form: FormData): Promise<boolean> {
       // Pressing "Reply" in the mailbox answers the visitor.
       replyTo: { name, address: email },
       subject: `Contact form: ${name}`,
-      text: `Name: ${name}\nEmail: ${email}\nCompany: ${company || "-"}\n\n${message}`,
+      text: `Name: ${name}\nEmail: ${email}\n\n${message}`,
     });
     return true;
   } catch (error) {

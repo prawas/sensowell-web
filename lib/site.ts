@@ -1,4 +1,8 @@
 import type { NavLink } from "@/types";
+import { showReviews } from "@/lib/reviews";
+
+// No link to the reviews when that section is hidden (see lib/reviews.ts).
+const reviewLinks: "/#reviews"[] = showReviews ? ["/#reviews"] : [];
 
 
 /** Site-wide settings. Edit here instead of hunting through components. */
@@ -7,26 +11,28 @@ export const siteConfig = {
   description: "Sensowell website",
   // Messages from the contact form go here.
   contactEmail: "info@sensowell.com",
+  // The company address, shown in the footer. It stays the same in every language.
+  address: ["MJ Ventures GmbH", "Siechenstrasse 39c", "33378 Rheda Wiedenbrück"],
   logo: {
     white: "/images/brand/logo_white.png",
     black: "/images/brand/logo_black.png",
     alt: "Sensowell"
   },
   nav: [
-    { href: "/how-it-works", label: "How it works" },
-    { href: "/#reviews", label: "Reviews" },
+    { href: "/#how-it-works", label: "How it works" },
+    ...reviewLinks.map((href) => ({ href, label: "Reviews" })),
   ] satisfies NavLink[],
-  cta: { href: "/forma", label: "Shop now" } satisfies NavLink,
+  cta: { href: "/toppers", label: "Shop now" } satisfies NavLink,
 
 
 
   footer: {
     // The visible text for these titles and links is in lib/language.tsx.
     columns: [
-      { title: "shop", links: ["/forma", "/veloria", "/models"] },
-      { title: "learn", links: ["/how-it-works", "/membership", "/faq"] },
-      { title: "company", links: ["/about", "/contact"] },
-      { title: "legal", links: ["/impressum", "/privacy", "/terms", "/cookies"] },
+      { title: "shop", links: ["/toppers", "/forma-natural-4", "/forma-natural-7", "/veloria-comfort"] },
+      { title: "explore", links: ["/sleep-app", "/#film", "/#how-it-works", ...reviewLinks] },
+      { title: "support", links: ["/contact"] },
+      { title: "legal", links: ["/privacy", "/cookies"] },
     ] as const,
 
     payments: [                      // 7 images, not links

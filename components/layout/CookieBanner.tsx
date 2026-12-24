@@ -32,7 +32,7 @@ function CookieButton({
     <button
       type="button"
       onClick={onClick}
-      className={`cursor-pointer rounded-[5px] border border-graphite px-5 py-[14px] text-[15px] font-medium leading-none ${
+      className={`standard-button border border-graphite px-3 ${
         filled ? "bg-graphite text-white" : "text-graphite"
       } ${className}`}
     >
@@ -51,10 +51,10 @@ export function CookieBanner() {
   const [openRows, setOpenRows] = useState<Row[]>(["essential"]);
 
   useEffect(() => {
-    // Show the box shortly after the page opens, but only if there is no saved choice.
+    // Show the box when the opening animation is done, but only if there is no saved choice.
     const timer = setTimeout(() => {
       if (!getCookieChoice()) setIsOpen(true);
-    }, 600);
+    }, 2200);
 
     // Open the switches when the visitor clicks "Cookie settings" in the footer.
     const openPanel = () => {
@@ -107,7 +107,7 @@ export function CookieBanner() {
     >
       {view === "card" ? (
         <div className="animate-cookie-in p-6">
-          <h2 id="cookie-title" className="text-2xl font-medium tracking-tight">
+          <h2 id="cookie-title" className="standard-subheading">
             {t.cookies.title}
           </h2>
           <p className="mt-2 text-sm leading-relaxed">{introText}</p>
@@ -123,7 +123,7 @@ export function CookieBanner() {
         <div className="flex max-h-[min(600px,calc(100svh-24px))] animate-cookie-in flex-col">
           <div className="flex items-start justify-between gap-4 p-5 pb-4">
             <div>
-              <h2 id="cookie-title" className="text-2xl font-medium tracking-tight">
+              <h2 id="cookie-title" className="standard-subheading">
                 {t.cookies.title}
               </h2>
               <p className="mt-2 text-sm leading-relaxed">{introText}</p>
@@ -175,7 +175,7 @@ export function CookieBanner() {
                         {isOn ? t.cookies.on : t.cookies.off}
                         <span
                           className={`h-5 w-9 rounded-[5px] p-0.5 transition-colors duration-300 ${
-                            isOn ? "bg-deep-teal" : "bg-graphite/50"
+                            isOn ? "bg-graphite" : "bg-graphite/50"
                           }`}
                         >
                           <span

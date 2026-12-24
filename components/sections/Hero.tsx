@@ -33,10 +33,10 @@ export function Hero() {
   const panelHeight = `calc(${heroHeight} - ${shrink}px)`;
 
   return (
-    // White background only shows in the gap once the hero pulls in as you scroll.
+    // White background shows around the hero while it opens, and in the gap once the hero pulls in as you scroll.
     <section className="bg-white">
       <div
-        className="relative isolate overflow-hidden text-white"
+        className="relative isolate animate-hero-grow overflow-hidden text-white motion-reduce:animate-none"
         style={{
           minHeight: panelHeight,
           marginLeft: inset,
@@ -65,26 +65,26 @@ export function Hero() {
           className="relative z-10 flex flex-col justify-end px-6 pb-10 sm:px-10 lg:px-16 lg:pb-32"
           style={{ minHeight: panelHeight }}
         >
-          <h1 className="max-w-3xl font-heading text-5xl font-medium leading-[1.05] tracking-tight sm:text-6xl lg:text-7xl">
+          <h1 className="standard-heading heading-size">
             {t.hero.line1}
             <br />
             {t.hero.line2}
           </h1>
 
-          <p className="mt-4 max-w-md text-sm leading-relaxed text-white/70 sm:text-base">
+          <p className="standard-text mt-4 max-w-md text-white/70">
             {t.hero.description}
           </p>
 
           <div className="mt-6 flex items-center gap-5">
             <Link
-              href="/forma"
-              className="inline-flex items-center justify-center rounded-[5px] bg-white px-8 py-[14px] font-body text-[15px] font-medium leading-none text-graphite"
+              href="/toppers"
+              className="standard-button bg-white text-graphite lg:min-h-14 lg:text-base"
             >
               <span className="underline-slide">{t.hero.shopNow}</span>
             </Link>
             <Link
-              href="/how-it-works"
-              className="text-[13px] font-medium uppercase tracking-wider text-white"
+              href="/#how-it-works"
+              className="font-heading text-[15px] font-extrabold uppercase leading-none tracking-tight text-white lg:text-base"
             >
               <span className="underline-redraw">{t.hero.howItWorks}</span>
             </Link>

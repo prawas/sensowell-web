@@ -1,5 +1,6 @@
 "use client";
 
+import Image from "next/image";
 import Link from "next/link";
 import { useCallback, useEffect, useState } from "react";
 import { sendContactEmail } from "@/lib/contact";
@@ -9,16 +10,27 @@ import { siteConfig } from "@/lib/site";
 // The panel has 3 views: the tiles, the big film, and the contact form.
 type View = "tiles" | "film" | "contact";
 
-// A white square with a title and a small grey line under it.
-function Tile({ href, title, text, onClick }: { href: string; title: string; text: string; onClick: () => void }) {
+// A tile with a title and a small line under it. With an "image" it gets a photo as background,
+// without one it is white.
+function Tile({ href, title, text, image, onClick }: { href: string; title: string; text: string; image?: string; onClick: () => void }) {
   return (
     <Link
       href={href}
       onClick={onClick}
-      className="flex h-full flex-col justify-end rounded-[10px] bg-white p-4 transition-colors duration-300 hover:bg-sand"
+      className={`group relative flex h-full flex-col justify-end overflow-hidden rounded-[10px] p-4 transition-colors duration-300 ${
+        image ? "bg-graphite text-white" : "bg-white hover:bg-graphite hover:text-white"
+      }`}
     >
-      <span className="text-sm font-medium">{title}</span>
-      <span className="mt-0.5 text-xs text-grey">{text}</span>
+      {image && (
+        <>
+          <Image src={image} alt="" fill sizes="240px" className="object-cover transition-transform duration-500 group-hover:scale-105 motion-reduce:transition-none" />
+          {/* A dark fade, so the white words can be read on the photo. */}
+          <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-graphite/90 via-graphite/45 to-transparent" />
+        </>
+      )}
+      <span className="relative text-sm font-medium">{title}</span>
+      {/* "group-hover" = when the mouse is on the whole tile, not only on this text. */}
+      <span className={`relative mt-0.5 text-xs transition-colors duration-300 ${image ? "text-white/80" : "text-grey group-hover:text-white/70"}`}>{text}</span>
     </Link>
   );
 }
@@ -145,16 +157,16 @@ function ContactForm({ onBack }: { onBack: () => void }) {
     return (
       <div className="animate-cookie-in flex flex-col items-center px-4 py-10 text-center">
         <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white shadow-sm">
-          <svg viewBox="0 0 24 24" className="h-6 w-6 text-deep-teal" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <svg viewBox="0 0 24 24" className="h-6 w-6" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
             <path d="M4 12.5l5 5L20 6.5" />
           </svg>
         </span>
-        <h3 className="mt-4 text-xl font-medium tracking-tight">{menu.sentTitle}</h3>
+        <h3 className="standard-subheading mt-4">{menu.sentTitle}</h3>
         <p className="mt-1 text-sm text-grey">{menu.sentText}</p>
         <button
           type="button"
           onClick={onBack}
-          className="mt-5 cursor-pointer rounded-[5px] border border-graphite px-5 py-[14px] text-[15px] font-medium leading-none"
+          className="standard-button mt-5 border border-graphite"
         >
           <span className="underline-slide">{menu.back}</span>
         </button>
@@ -173,14 +185,13 @@ function ContactForm({ onBack }: { onBack: () => void }) {
         >
           <BackIcon />
         </button>
-        <h3 className="text-xl font-medium tracking-tight">{menu.contactTitle}</h3>
+        <h3 className="standard-subheading">{menu.contactTitle}</h3>
       </div>
 
       <div className="mt-4 space-y-2">
         {/* The server uses each "name" to find the text that was typed. */}
         <input name="name" required maxLength={100} autoComplete="name" placeholder={menu.fullName} aria-label={menu.fullName} className={inputClass} />
         <input name="email" required type="email" maxLength={200} autoComplete="email" placeholder={menu.email} aria-label={menu.email} className={inputClass} />
-        <input name="company" maxLength={100} autoComplete="organization" placeholder={menu.company} aria-label={menu.company} className={inputClass} />
         {/* rows=4 makes a box 4 lines tall. resize-none stops visitors stretching it. */}
         <textarea name="message" required maxLength={5000} rows={4} placeholder={menu.message} aria-label={menu.message} className={`${inputClass} resize-none`} />
         {/* A trap for spam robots: people never see this field. */}
@@ -202,28 +213,27 @@ function ContactForm({ onBack }: { onBack: () => void }) {
       <button
         type="submit"
         disabled={status === "sending"}
-        className="mt-3 w-full cursor-pointer rounded-[10px] bg-graphite py-3.5 text-sm font-medium leading-none text-white disabled:cursor-wait disabled:opacity-60"
+        className="standard-button mt-3 w-full bg-graphite text-white disabled:cursor-wait disabled:opacity-60"
       >
         <span className="underline-slide">{status === "sending" ? menu.sending : menu.send}</span>
-        <span aria-hidden="true" className="ml-1.5">→</span>
       </button>
     </form>
   );
 }
 
-export function NavMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () => void }) {
+export function NavMenu({ isOpen, startWithContact, onClose }: { isOpen: boolean; startWithContact: boolean; onClose: () => void }) {
   const { t } = useLanguage();
   const menu = t.nav.panel;
   const [view, setView] = useState<View>("tiles");
   // useCallback keeps this the same function every time, so the slider's timer isn't restarted.
   const showContact = useCallback(() => setView("contact"), []);
 
-  // Closing the menu also returns to the tile view for next time.
+  // Opening picks the first view. Closing returns to the tiles for next time.
   // (React's way to reset state when a prop changes: do it while rendering.)
   const [prevOpen, setPrevOpen] = useState(isOpen);
   if (isOpen !== prevOpen) {
     setPrevOpen(isOpen);
-    if (!isOpen) setView("tiles");
+    setView(isOpen && startWithContact ? "contact" : "tiles");
   }
 
   // Each row fades down a little later than the row above it, as the panel opens downward.
@@ -241,8 +251,8 @@ export function NavMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
       {view === "tiles" && (
         <div className="px-2">
           <div {...products} className={`grid h-36 grid-cols-2 gap-2 ${products.className}`}>
-            <Tile href="/forma" title={t.nav.shopNow} text={menu.shopText} onClick={onClose} />
-            <Tile href="/how-it-works" title={t.nav.howItWorks} text={menu.howText} onClick={onClose} />
+            <Tile href="/toppers" title={t.nav.shopNow} text={menu.shopText} image="/images/sections/forma-on-bed.jpg" onClick={onClose} />
+            <Tile href="/#how-it-works" title={t.nav.howItWorks} text={menu.howText} onClick={onClose} />
           </div>
 
           {/* The film tile. Clicking it swaps the panel to the big film view. */}
@@ -254,7 +264,7 @@ export function NavMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
             >
               {/* The video only loads while the menu is open. */}
               {isOpen && (
-                <video src="/videos/Sensowelldemo.mp4" autoPlay muted loop playsInline aria-hidden="true" className="h-full w-full object-cover" />
+                <video src="/videos/sensowell-film.mp4" autoPlay muted loop playsInline aria-hidden="true" className="h-full w-full object-cover" />
               )}
               <span aria-hidden="true" className="absolute inset-0 bg-linear-to-t from-graphite/70 to-transparent" />
               <span className="absolute bottom-4 left-4 text-sm font-medium">{menu.film}</span>
@@ -275,7 +285,7 @@ export function NavMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
       {view === "film" && (
         <div className="animate-cookie-in px-2">
           <div className="flex items-center justify-between px-2 py-2">
-            <h3 className="text-lg font-medium tracking-tight">{menu.filmTitle}</h3>
+            <h3 className="standard-subheading">{menu.filmTitle}</h3>
             <button
               type="button"
               onClick={() => setView("tiles")}
@@ -288,7 +298,7 @@ export function NavMenu({ isOpen, onClose }: { isOpen: boolean; onClose: () => v
           {/* The expanded film: tall, and it starts playing right away. */}
           <div className="overflow-hidden rounded-[10px] bg-graphite">
             <video
-              src="/videos/Sensowelldemo.mp4"
+              src="/videos/sensowell-film.mp4"
               autoPlay
               muted
               loop

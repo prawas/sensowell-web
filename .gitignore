@@ -33,6 +33,13 @@ yarn-error.log*
 # env files (can opt-in for committing if needed)
 .env*
 
+# Example review photos: stock faces of people who never reviewed Sensowell.
+# Do not publish them. The reviews section is hidden on the live site.
+/public/images/reviews/
+
+# Not used on the site.
+/public/videos/saskia.mp4
+
 # vercel
 .vercel
 

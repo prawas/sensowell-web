@@ -3,8 +3,10 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
+import { OPEN_CONTACT_EVENT } from "@/lib/contact-form";
 import { useLanguage, type Language } from "@/lib/language";
 import { siteConfig } from "@/lib/site";
+import { CartPanel } from "./CartPanel";
 import { NavMenu } from "./NavMenu";
 
 // Flag icons for the three languages.
@@ -67,6 +69,9 @@ const languageOptions: { code: Language; label: string }[] = [
 export function Navbar() {
   const { language, setLanguage, t } = useLanguage();
   const [menuOpen, setMenuOpen] = useState(false);
+  const [cartOpen, setCartOpen] = useState(false);
+  // true = the menu opens with the contact form instead of the tiles.
+  const [startWithContact, setStartWithContact] = useState(false);
   const [langOpen, setLangOpen] = useState(false);
   // 0 = top of the page, 1 = bottom. The bar fills up with this value.
   const [scrollProgress, setScrollProgress] = useState(0);
@@ -105,11 +110,26 @@ export function Navbar() {
     return () => document.removeEventListener("pointerdown", closeOnOutsideClick);
   }, [langOpen]);
 
+  // "Contact us" in the footer sends a signal. Then the menu opens with the contact form.
+  useEffect(() => {
+    const openContact = () => {
+      setPulledUp(0);
+      setLangOpen(false);
+      setCartOpen(false);
+      setStartWithContact(true);
+      setMenuOpen(true);
+    };
+
+    window.addEventListener(OPEN_CONTACT_EVENT, openContact);
+    return () => window.removeEventListener(OPEN_CONTACT_EVENT, openContact);
+  }, []);
+
   // The Escape key closes whatever is open.
   useEffect(() => {
     const closeOnEscape = (event: KeyboardEvent) => {
       if (event.key !== "Escape") return;
       setMenuOpen(false);
+      setCartOpen(false);
       setLangOpen(false);
     };
 
@@ -121,7 +141,10 @@ export function Navbar() {
   const endDrag = () => {
     if (dragStart === null) return;
     setDragStart(null);
-    if (pulledUp > 80) setMenuOpen(false);
+    if (pulledUp > 80) {
+      setMenuOpen(false);
+      setCartOpen(false);
+    }
     else setPulledUp(0);
   };
 
@@ -146,17 +169,25 @@ export function Navbar() {
           {/* Scroll tracker: a soft fill that grows from the left as you scroll down.
               The outer box has the same shape as the whole bar, so nothing can stick out.
               (17px = the bar's 18px corners minus its 1px border.)
-              The inner fill is only as tall as the bar row, so it stays off the open menu. */}
+              The fill is as tall as the navbar, so it also covers the menu when that is open. */}
           <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden rounded-[17px]">
             <div
-              className="h-[68px] bg-graphite/15 transition-[width] duration-100 ease-linear md:h-[72px]"
+              className="h-full bg-graphite/15 transition-[width] duration-100 ease-linear"
               style={{ width: `${scrollProgress * 100}%` }}
             />
           </div>
 
           {/* The bar itself, always visible: logo, language, cart, hamburger. */}
           <div className="relative z-10 flex h-[68px] items-center pl-3 pr-2 sm:gap-2 sm:px-4 md:h-[72px] md:gap-3 md:px-6">
-            <Link href="/" onClick={() => setMenuOpen(false)} className="mr-auto" aria-label={siteConfig.logo.alt}>
+            <Link
+              href="/"
+              onClick={() => {
+                setMenuOpen(false);
+                setCartOpen(false);
+              }}
+              className="mr-auto"
+              aria-label={siteConfig.logo.alt}
+            >
               {/* The logo file has empty space around it, so it sits in a small window. */}
               <span className="relative block h-[24px] w-[142px] overflow-hidden sm:h-[26px] sm:w-[160px] md:h-[28px] md:w-[176px]">
                 <Image
@@ -206,7 +237,17 @@ export function Navbar() {
               )}
             </div>
 
-            <button type="button" aria-label={t.nav.cart} className="flex h-11 w-9 cursor-pointer items-center justify-center sm:w-11">
+            <button
+              type="button"
+              aria-label={t.nav.cart}
+              aria-expanded={cartOpen}
+              onClick={() => {
+                setLangOpen(false);
+                setMenuOpen(false);
+                setCartOpen(!cartOpen);
+              }}
+              className="flex h-11 w-9 cursor-pointer items-center justify-center sm:w-11"
+            >
               <CartIcon />
             </button>
 
@@ -218,6 +259,8 @@ export function Navbar() {
               aria-controls="nav-menu"
               onClick={() => {
                 setPulledUp(0);
+                setCartOpen(false);
+                setStartWithContact(false);
                 setMenuOpen(!menuOpen);
               }}
               className="relative h-11 w-11 shrink-0 cursor-pointer rounded-[12px] bg-white shadow-sm"
@@ -243,7 +286,7 @@ export function Navbar() {
                   className={dragStart === null ? "transition-[margin] duration-500 ease-out motion-reduce:transition-none" : ""}
                   style={{ marginBottom: -pulledUp }}
                 >
-                  <NavMenu isOpen={menuOpen} onClose={() => setMenuOpen(false)} />
+                  <NavMenu isOpen={menuOpen} startWithContact={startWithContact} onClose={() => setMenuOpen(false)} />
                 </div>
               </div>
 
@@ -268,6 +311,8 @@ export function Navbar() {
           </div>
         </nav>
       </header>
+
+      <CartPanel isOpen={cartOpen} onClose={() => setCartOpen(false)} />
     </>
   );
 }
